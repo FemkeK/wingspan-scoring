@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Fraunces } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,10 +19,17 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "Wingspan Scoring",
   description: "Score sheets and stats for Wingspan game nights",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Wingspan Scoring",
+  },
 };
 
 export const viewport: Viewport = {
   colorScheme: "light",
+  themeColor: "#2d5a3d",
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -41,6 +49,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

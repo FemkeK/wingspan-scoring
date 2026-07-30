@@ -18,6 +18,10 @@
     "stats": "Statistieken",
     "logout": "Uitloggen"
   },
+  "offline": {
+    "youAreOffline": "Je bent offline",
+    "pending": "{count, plural, one {# potje wacht op synchronisatie} other {# potjes wachten op synchronisatie}}"
+  },
   "auth": {
     "loginTitle": "Inloggen",
     "loginSubtitle": "Vul je e-mailadres in om een inloglink te ontvangen.",
@@ -89,7 +93,9 @@
     "deleteGame": "Potje verwijderen",
     "confirmDelete": "Weet je zeker dat je dit potje wilt verwijderen? Dit kan niet ongedaan gemaakt worden.",
     "backToList": "Terug naar potjes",
-    "playedOn": "Gespeeld op {date}"
+    "playedOn": "Gespeeld op {date}",
+    "queuedOffline": "Opgeslagen — dit potje wordt automatisch verstuurd zodra je weer online bent.",
+    "backToDashboard": "Terug naar overzicht"
   },
   "stats": {
     "title": "Statistieken",

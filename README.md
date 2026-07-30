@@ -51,6 +51,22 @@ Open [http://localhost:3000](http://localhost:3000). Log in with an invited emai
 3. Add the same two environment variables in the Vercel project settings.
 4. Deploy, then update the Supabase Site URL / Redirect URLs (step 1.4 above) to match your real Vercel domain.
 
+## Progressive Web App
+
+The app is installable on both iPhone and Android — same website, same codebase, no App Store/Play Store account needed.
+
+**Install it (must be done against the real deployed HTTPS URL, not `localhost` — iOS in particular won't offer a realistic install/icon check locally):**
+- **iOS (Safari):** open the site → Share button → "Add to Home Screen".
+- **Android (Chrome):** open the site → menu (⋮) → "Add to Home screen" / "Install app".
+
+Once installed, it opens without browser chrome and uses its own icon (the bird logo).
+
+**Offline behavior (Phase 1):**
+- If you log a new game while offline (e.g. right after game night with no wifi), it's saved locally on your device and shows "Opgeslagen — dit potje wordt automatisch verstuurd zodra je weer online bent." It's sent automatically the next time the app detects a connection. A banner at the top of the app shows when you're offline and/or when games are still waiting to sync.
+- Every other page (players, game history, stats) currently still needs a live connection to load — if you open the app fully offline, you'll see a friendly "you're offline" page instead of those pages, rather than a browser error.
+- **Not built yet (deliberately deferred):** fully browsing existing games/players/stats while offline. That needs a local copy of the data on-device plus a parallel offline-capable view for every page — a meaningfully bigger change than Phase 1, planned as a separate follow-up once Phase 1 has proven itself in real use.
+- If this app is ever turned into a real native App Store/Play Store app, this PWA foundation (manifest + service worker, no framework lock-in) can be wrapped almost as-is with a tool like [Capacitor](https://capacitorjs.com/) or [PWABuilder](https://www.pwabuilder.com/) rather than needing a rewrite.
+
 ## Things to know
 
 - **Supabase free projects auto-pause** after ~7 days of inactivity — if the app seems down before a game night, just open the Supabase dashboard once to wake it up (takes about a minute).

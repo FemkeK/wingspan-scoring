@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { createGame, updateGame } from "@/lib/actions/games";
+import { queueGame } from "@/lib/offline/outbox";
 import { visibleCategories } from "@/lib/constants/categories";
 import type { ExpansionFlags, ScoreCategoryKey, ScoreValues } from "@/lib/types/domain";
 import { ExpansionToggles } from "@/components/ExpansionToggles";
@@ -10,7 +11,21 @@ import { PlayerMultiSelect } from "@/components/PlayerMultiSelect";
 import { StartingPlayerPicker } from "@/components/StartingPlayerPicker";
 import { ScoreTable } from "@/components/ScoreTable";
 import { Input, Textarea } from "@/components/ui/Input";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
+
+/** Next.js Server Actions perform redirects by throwing a special tagged
+ * error; a try/catch around a redirecting action must let this specific
+ * error escape so Next.js can still complete the navigation, and only treat
+ * anything else as a real (likely offline) failure. */
+function isRedirectSignal(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof (error as { digest?: unknown }).digest === "string" &&
+    (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+  );
+}
 
 const NO_EXPANSIONS: ExpansionFlags = {
   europe: false,
@@ -48,6 +63,7 @@ export function GameForm({ players, mode, gameId, initial }: Props) {
     initial?.startingPlayerId ?? null,
   );
   const [error, setError] = useState<string | null>(null);
+  const [queuedOffline, setQueuedOffline] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const categories = visibleCategories(expansions);
@@ -93,14 +109,47 @@ export function GameForm({ players, mode, gameId, initial }: Props) {
         startingPlayerId,
         scores,
       };
-      const result =
-        mode === "edit" && gameId
-          ? await updateGame(gameId, input)
-          : await createGame(input);
-      if (result?.error) {
-        setError(result.error);
+
+      if (mode === "edit" && gameId) {
+        const result = await updateGame(gameId, input);
+        if (result?.error) {
+          setError(result.error);
+        }
+        return;
+      }
+
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        await queueGame(input);
+        setQueuedOffline(true);
+        return;
+      }
+
+      try {
+        const result = await createGame(input);
+        if (result?.error) {
+          setError(result.error);
+        }
+      } catch (err) {
+        if (isRedirectSignal(err)) {
+          throw err;
+        }
+        // The Server Action's request couldn't reach our server at all —
+        // most likely no connectivity. Queue it locally instead of losing it.
+        await queueGame(input);
+        setQueuedOffline(true);
       }
     });
+  }
+
+  if (queuedOffline) {
+    return (
+      <div className="rounded-lg border border-wood-300/50 bg-parchment p-4">
+        <p className="text-sm text-ink">{t("queuedOffline")}</p>
+        <LinkButton href="/" variant="secondary" className="mt-4">
+          {t("backToDashboard")}
+        </LinkButton>
+      </div>
+    );
   }
 
   return (
