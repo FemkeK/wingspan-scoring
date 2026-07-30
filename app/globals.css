@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #faf6ec;
+  --foreground: #2b2420;
+
+  --color-cream: #faf6ec;
+  --color-parchment: #f2e8d0;
+  --color-forest-900: #1f3d2b;
+  --color-forest-700: #2d5a3d;
+  --color-forest-500: #4a7c59;
+  --color-wood-700: #6b4226;
+  --color-wood-300: #c9a876;
+  --color-gold-600: #a9821c;
+  --color-gold-500: #c9a227;
+  --color-gold-200: #ecd48f;
+  --color-ink: #2b2420;
+  --color-ink-muted: #6b5f52;
+  --color-danger: #b3261e;
+  --color-clay-600: #b3541e;
+  --color-plum-700: #6b3550;
+  --color-teal-700: #2f5d5a;
+  --color-indigo-700: #3d4a6b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-cream: var(--color-cream);
+  --color-parchment: var(--color-parchment);
+  --color-forest-900: var(--color-forest-900);
+  --color-forest-700: var(--color-forest-700);
+  --color-forest-500: var(--color-forest-500);
+  --color-wood-700: var(--color-wood-700);
+  --color-wood-300: var(--color-wood-300);
+  --color-gold-600: var(--color-gold-600);
+  --color-gold-500: var(--color-gold-500);
+  --color-gold-200: var(--color-gold-200);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-danger: var(--color-danger);
+  --color-clay-600: var(--color-clay-600);
+  --color-plum-700: var(--color-plum-700);
+  --color-teal-700: var(--color-teal-700);
+  --color-indigo-700: var(--color-indigo-700);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-fraunces);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
