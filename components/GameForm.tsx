@@ -8,7 +8,7 @@ import { queueGame } from "@/lib/offline/outbox";
 import { visibleCategories } from "@/lib/constants/categories";
 import type { ExpansionFlags, ScoreCategoryKey, ScoreValues } from "@/lib/types/domain";
 import { newClientId } from "@/lib/utils/ids";
-import { gameInputSchema } from "@/lib/validation/gameInput";
+import { newGameSchema } from "@/lib/validation/gameInput";
 import { ExpansionToggles } from "@/components/ExpansionToggles";
 import { PlayerMultiSelect } from "@/components/PlayerMultiSelect";
 import { StartingPlayerPicker } from "@/components/StartingPlayerPicker";
@@ -69,7 +69,10 @@ export function GameForm({ players, mode, gameId, initial, onQueued }: Props) {
     .filter((p): p is { id: string; name: string } => Boolean(p));
 
   const hasExpansion = expansions.europe || expansions.oceania || expansions.asia || expansions.americas;
-  const canSubmit = hasExpansion && selectedIds.length >= 2;
+  // Required for new games, and when the game being edited already has one.
+  const needsStarter = mode === "create" || Boolean(initial?.startingPlayerId);
+  const hasStarter = !needsStarter || startingPlayerId !== null;
+  const canSubmit = hasExpansion && selectedIds.length >= 2 && hasStarter;
 
   if (startingPlayerId !== null && !selectedIds.includes(startingPlayerId)) {
     setStartingPlayerId(null);
@@ -131,7 +134,7 @@ export function GameForm({ players, mode, gameId, initial, onQueued }: Props) {
         unstable_rethrow(err);
         // The request couldn't reach our server — most likely no connectivity.
         // Check it first, since the server never got to do that.
-        const parsed = gameInputSchema.safeParse(newGame);
+        const parsed = newGameSchema.safeParse(newGame);
         if (!parsed.success) {
           setError(parsed.error.issues[0]?.message ?? "invalid");
           return;
@@ -198,8 +201,12 @@ export function GameForm({ players, mode, gameId, initial, onQueued }: Props) {
               players={selectedPlayers}
               value={startingPlayerId}
               onChange={setStartingPlayerId}
+              allowUnknown={!needsStarter}
             />
           </div>
+          {!hasStarter && (
+            <p className="mt-1 text-sm text-gold-600">{t("startingPlayerRequired")}</p>
+          )}
         </div>
       )}
 

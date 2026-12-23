@@ -6,7 +6,7 @@ import {
   queueGame,
   removeFromOutbox,
 } from "@/lib/offline/outbox";
-import { gameInputSchema, type GameInput } from "@/lib/validation/gameInput";
+import { gameInputSchema, newGameSchema, type GameInput } from "@/lib/validation/gameInput";
 
 const rpc = vi.fn();
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ rpc }) }));
@@ -71,5 +71,15 @@ describe("outbox", () => {
     await queueGame(game);
     expect(await flushOutbox()).toEqual({ synced: 1, failed: 0 });
     expect(rpc.mock.calls[1][1]).not.toHaveProperty("p_client_id");
+  });
+});
+
+describe("starting player", () => {
+  it("is required for a new game but not when saving an older one", () => {
+    const result = newGameSchema.safeParse(game);
+    expect(result.error?.issues[0].message).toBe("startingPlayerRequired");
+    expect(gameInputSchema.safeParse(game).success).toBe(true);
+    const withStarter = { ...game, startingPlayerId: game.scores[0].playerId };
+    expect(newGameSchema.safeParse(withStarter).success).toBe(true);
   });
 });
