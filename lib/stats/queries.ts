@@ -1,13 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fetchAllRows } from "@/lib/supabase/fetchAll";
 import type { Database } from "@/lib/types/database";
 import type { ScoreDetailRow } from "@/lib/types/domain";
 
-export async function getAllScoreDetails(
-  supabase: SupabaseClient<Database>,
-): Promise<ScoreDetailRow[]> {
-  const { data } = await supabase.from("score_details").select("*");
+export type ScoreDetailsViewRow = Database["public"]["Views"]["score_details"]["Row"];
 
-  return (data ?? []).map((row) => ({
+export function toScoreDetailRow(row: ScoreDetailsViewRow): ScoreDetailRow {
+  return {
     scoreId: row.score_id,
     gameId: row.game_id,
     playedOn: row.played_on,
@@ -34,5 +33,15 @@ export async function getAllScoreDetails(
     },
     total: row.total,
     startingPlayerId: row.starting_player_id,
-  }));
+  };
+}
+
+export async function getAllScoreDetails(
+  supabase: SupabaseClient<Database>,
+): Promise<ScoreDetailRow[]> {
+  const rows = await fetchAllRows((from, to) =>
+    supabase.from("score_details").select("*").order("score_id").range(from, to),
+  ).catch(() => []);
+
+  return rows.map(toScoreDetailRow);
 }

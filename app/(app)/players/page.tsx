@@ -1,17 +1,15 @@
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { setPlayerActive } from "@/lib/actions/players";
 import { getAllScoreDetails } from "@/lib/stats/queries";
 import { computePlayerBreakdown } from "@/lib/stats/aggregate";
 import { SCORE_CATEGORIES } from "@/lib/constants/categories";
 import { AddPlayerForm } from "@/components/AddPlayerForm";
+import { PlayerListItem } from "@/components/PlayerListItem";
 import { PlayerCategoryPie } from "@/components/stats/PlayerCategoryPie";
 import { CategoryTrendChart } from "@/components/stats/CategoryTrendChart";
-import { Button } from "@/components/ui/Button";
 
 export default async function PlayersPage() {
   const t = await getTranslations("players");
-  const tCommon = await getTranslations("common");
   const tCategories = await getTranslations("categories");
   const tStats = await getTranslations("stats");
   const supabase = await createClient();
@@ -128,14 +126,10 @@ export default async function PlayersPage() {
         ) : (
           <ul className="mt-2 divide-y divide-wood-300/40 rounded-lg border border-wood-300/50 bg-parchment shadow-sm">
             {active.map((player) => (
-              <li key={player.id} className="flex items-center justify-between px-4 py-3">
-                <span className="text-sm text-ink">{player.name}</span>
-                <form action={setPlayerActive.bind(null, player.id, false)}>
-                  <Button type="submit" variant="ghost" size="sm">
-                    {tCommon("archive")}
-                  </Button>
-                </form>
-              </li>
+              <PlayerListItem
+                key={player.id}
+                player={{ id: player.id, name: player.name, isActive: player.is_active }}
+              />
             ))}
           </ul>
         )}
@@ -148,14 +142,10 @@ export default async function PlayersPage() {
           </h2>
           <ul className="mt-2 divide-y divide-wood-300/40 rounded-lg border border-wood-300/50 bg-parchment shadow-sm">
             {archived.map((player) => (
-              <li key={player.id} className="flex items-center justify-between px-4 py-3">
-                <span className="text-sm text-ink-muted">{player.name}</span>
-                <form action={setPlayerActive.bind(null, player.id, true)}>
-                  <Button type="submit" variant="ghost" size="sm">
-                    {tCommon("unarchive")}
-                  </Button>
-                </form>
-              </li>
+              <PlayerListItem
+                key={player.id}
+                player={{ id: player.id, name: player.name, isActive: player.is_active }}
+              />
             ))}
           </ul>
         </section>

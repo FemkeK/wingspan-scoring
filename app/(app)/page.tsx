@@ -4,6 +4,7 @@ import { getGameSummaries } from "@/lib/games/queries";
 import { EXPANSIONS } from "@/lib/constants/categories";
 import { StatCard } from "@/components/ui/StatCard";
 import { Badge } from "@/components/ui/Badge";
+import { buttonVariants } from "@/components/ui/Button";
 import { PlusIcon } from "@/components/icons/PlusIcon";
 import { ChartIcon } from "@/components/icons/ChartIcon";
 import Link from "next/link";
@@ -13,6 +14,7 @@ export default async function DashboardPage() {
   const tGames = await getTranslations("games");
   const tExpansions = await getTranslations("expansions");
   const tCommon = await getTranslations("common");
+  const tBackup = await getTranslations("backup");
 
   const supabase = await createClient();
   const games = await getGameSummaries(supabase);
@@ -83,6 +85,22 @@ export default async function DashboardPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section>
+        <h2 className="text-sm font-medium uppercase tracking-wide text-ink-muted">
+          {tBackup("title")}
+        </h2>
+        <p className="mt-2 text-sm text-ink-muted">{tBackup("description")}</p>
+        {/* Plain links: these are file downloads, not pages. */}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href="/export?format=csv" download className={buttonVariants({ variant: "secondary" })}>
+            {tBackup("csv")}
+          </a>
+          <a href="/export?format=json" download className={buttonVariants({ variant: "secondary" })}>
+            {tBackup("json")}
+          </a>
+        </div>
       </section>
     </div>
   );

@@ -1,0 +1,31 @@
+# Free Supabase projects are paused after about a week without use. This sends
+# one small request every few days. Needs two repository secrets (Settings ->
+# Secrets and variables -> Actions): SUPABASE_URL and SUPABASE_ANON_KEY, the
+# same values as in .env.local. It reads no data: row level security returns an
+# empty list to anyone who is not logged in.
+#
+# GitHub only runs schedules from the default branch, and switches them off
+# after 60 days without a commit (re-enable them on the Actions tab).
+
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            "$SUPABASE_URL/rest/v1/players?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" > /dev/null

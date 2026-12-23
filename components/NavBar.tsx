@@ -9,6 +9,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { BirdIcon } from "@/components/icons/BirdIcon";
 import { HamburgerIcon } from "@/components/icons/HamburgerIcon";
 import { CloseIcon } from "@/components/icons/CloseIcon";
+import { clearMirror } from "@/lib/offline/mirror";
 import { cn } from "@/lib/utils/cn";
 
 const LINKS = [
@@ -17,6 +18,11 @@ const LINKS = [
   { href: "/players", key: "players" },
   { href: "/stats", key: "stats" },
 ] as const;
+
+/** Logging out also removes the games stored for offline reading. */
+function forgetOfflineCopy() {
+  clearMirror().catch(() => {});
+}
 
 export function NavBar() {
   const pathname = usePathname();
@@ -61,7 +67,7 @@ export function NavBar() {
 
         <div className="hidden items-center gap-4 sm:flex">
           <LocaleSwitcher />
-          <form action={signOut}>
+          <form action={signOut} onSubmit={forgetOfflineCopy}>
             <button type="submit" className="text-sm text-ink-muted hover:text-ink">
               {t("logout")}
             </button>
@@ -99,7 +105,7 @@ export function NavBar() {
           })}
           <div className="flex items-center justify-between border-t border-wood-300 px-4 py-3">
             <LocaleSwitcher />
-            <form action={signOut}>
+            <form action={signOut} onSubmit={forgetOfflineCopy}>
               <button type="submit" className="text-sm text-ink-muted hover:text-ink">
                 {t("logout")}
               </button>

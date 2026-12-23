@@ -14,7 +14,7 @@ A shared web app for scoring [Wingspan](https://stonemaiergames.com/games/wingsp
 ### 1. Create a Supabase project
 
 1. Create a free account/project at [supabase.com](https://supabase.com) (pick an EU region for lower latency).
-2. In the Supabase Studio SQL editor, paste and run the contents of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). This creates the `players`, `games`, `game_scores` tables, row-level security policies, and the helper functions/view the app relies on.
+2. In the Supabase Studio SQL editor, paste and run the contents of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). Then do the same, in order, with [`0002_starting_player.sql`](supabase/migrations/0002_starting_player.sql) and [`0003_client_id.sql`](supabase/migrations/0003_client_id.sql). Together they create the tables, row-level security policies, and the helper functions/view the app relies on.
 3. **Restrict sign-up to your friend group** (important — by default anyone with the app URL could self-register and get full read/write access):
    - Go to **Authentication → Sign In / Providers** and disable public sign-ups.
    - Go to **Authentication → Users → Invite user** and manually invite each friend's email address.
@@ -61,15 +61,18 @@ The app is installable on both iPhone and Android — same website, same codebas
 
 Once installed, it opens without browser chrome and uses its own icon (the bird logo).
 
-**Offline behavior (Phase 1):**
-- If you log a new game while offline (e.g. right after game night with no wifi), it's saved locally on your device and shows "Opgeslagen — dit potje wordt automatisch verstuurd zodra je weer online bent." It's sent automatically the next time the app detects a connection. A banner at the top of the app shows when you're offline and/or when games are still waiting to sync.
-- Every other page (players, game history, stats) currently still needs a live connection to load — if you open the app fully offline, you'll see a friendly "you're offline" page instead of those pages, rather than a browser error.
-- **Not built yet (deliberately deferred):** fully browsing existing games/players/stats while offline. That needs a local copy of the data on-device plus a parallel offline-capable view for every page — a meaningfully bigger change than Phase 1, planned as a separate follow-up once Phase 1 has proven itself in real use.
+**Offline behavior:**
+- Open the app at least once while connected and logged in. The device then keeps a copy of the last 200 games and the players.
+- Without a connection the app shows its offline view (`/offline`): browse those games, see player totals, and log a new game. Editing games, managing players and the full statistics need a connection.
+- A game logged offline is stored on the device and sent automatically once there is a connection. The banner shows what is waiting, why something was refused, and lets you retry or discard it.
+- Logging out removes the offline copy from the device. Games that are still waiting stay.
+- iOS can remove stored data of an app that has not been opened for a while, so send waiting games soon.
 - If this app is ever turned into a real native App Store/Play Store app, this PWA foundation (manifest + service worker, no framework lock-in) can be wrapped almost as-is with a tool like [Capacitor](https://capacitorjs.com/) or [PWABuilder](https://www.pwabuilder.com/) rather than needing a rewrite.
 
 ## Things to know
 
-- **Supabase free projects auto-pause** after ~7 days of inactivity — if the app seems down before a game night, just open the Supabase dashboard once to wake it up (takes about a minute).
-- **No automatic backups** on the free tier. Score history matters to you — consider an occasional manual export (Supabase Studio → Table Editor → export CSV, or `pg_dump`) as a cheap safety net.
+- **Supabase free projects auto-pause** after ~7 days of inactivity. The workflow [`keep-supabase-awake.yml`](.github/workflows/keep-supabase-awake.yml) prevents that: add the repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` on GitHub. It only runs once it is on `main`, and GitHub switches it off after 60 days without commits. A paused project can be resumed from the Supabase dashboard.
+- **No automatic backups** on the free tier. Download one now and then from the dashboard page of the app ("Back-up"): CSV for a spreadsheet, JSON with the complete tables.
+- Run the unit tests with `npm test`.
 - The app doesn't calculate Wingspan scores from raw game state — you enter the already-computed point totals per category per player, same as the paper score sheets.
 - To regenerate `lib/types/database.ts` from the live schema instead of the hand-maintained version, link the Supabase CLI and run `npx supabase gen types typescript --linked > lib/types/database.ts`.
