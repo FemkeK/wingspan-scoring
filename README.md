@@ -17,7 +17,7 @@ A shared web app for scoring [Wingspan](https://stonemaiergames.com/games/wingsp
 2. In the Supabase Studio SQL editor, paste and run the contents of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). Then do the same, in order, with [`0002_starting_player.sql`](supabase/migrations/0002_starting_player.sql) and [`0003_client_id.sql`](supabase/migrations/0003_client_id.sql). Together they create the tables, row-level security policies, and the helper functions/view the app relies on.
 3. **Restrict sign-up to your friend group** (important — by default anyone with the app URL could self-register and get full read/write access):
    - Go to **Authentication → Sign In / Providers** and disable public sign-ups.
-   - Go to **Authentication → Users → Invite user** and manually invite each friend's email address.
+   - Add each friend yourself, see [Giving someone access](#giving-someone-access).
 4. Go to **Authentication → URL Configuration** and set:
    - Site URL: your production URL (once deployed), e.g. `https://your-app.vercel.app`
    - Redirect URLs: add `http://localhost:3000/auth/callback` (for local dev) and `https://your-app.vercel.app/auth/callback` (for production)
@@ -42,7 +42,17 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Log in with an invited email — you'll get a magic link.
+Open [http://localhost:3000](http://localhost:3000) and log in.
+
+### Giving someone access
+
+Everyone who can log in sees and can change all games.
+
+1. In Supabase: **Authentication → Users → Add user → Create new user**. Enter their email and a temporary password, and tick **Auto Confirm User**.
+2. Send them the app's address and the temporary password.
+3. They log in and choose their own password under **Account**.
+
+Keep **Allow new users to sign up** switched off (**Authentication → Sign In / Providers**). The login-link option only works for addresses in your Supabase team unless you configure your own mail service (SMTP).
 
 ### 4. Deploy to Vercel (free)
 

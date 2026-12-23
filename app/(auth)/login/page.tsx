@@ -30,7 +30,6 @@ export default async function LoginPage() {
           <h1 className="font-display text-lg font-semibold text-forest-900">
             {t("loginTitle")}
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">{t("loginSubtitle")}</p>
           <div className="mt-6">
             <LoginForm />
           </div>

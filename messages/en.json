@@ -16,7 +16,8 @@
     "players": "Players",
     "games": "Games",
     "stats": "Stats",
-    "logout": "Log out"
+    "logout": "Log out",
+    "account": "Account"
   },
   "offline": {
     "pending": "{count, plural, one {# game waiting to sync} other {# games waiting to sync}}",
@@ -34,12 +35,21 @@
   },
   "auth": {
     "loginTitle": "Log in",
-    "loginSubtitle": "Enter your email to receive a login link.",
+    "loginSubtitle": "Log in with your email address and password.",
     "emailLabel": "Email address",
     "sendLink": "Send login link",
     "sending": "Sending...",
     "linkSent": "Check your inbox! We sent a login link to {email}.",
-    "error": "Something went wrong logging you in. Request a new link."
+    "error": "Something went wrong logging you in. Request a new link.",
+    "linkSubtitle": "Enter your email to receive a login link.",
+    "passwordLabel": "Password",
+    "logIn": "Log in",
+    "loggingIn": "Logging in...",
+    "useLink": "Email me a login link instead",
+    "usePassword": "Log in with a password",
+    "wrongPassword": "Wrong email address or password.",
+    "loginFailed": "Logging in failed. Check your connection and try again.",
+    "mailNotAllowed": "No email can be sent to this address. Log in with your password."
   },
   "categories": {
     "birds": "Birds",
@@ -132,7 +142,6 @@
     "perPlayer": "Per player",
     "overall": "Overall",
     "noData": "Not enough data yet for statistics. Score a few games first.",
-    "categoryHighsTitle": "Category highs",
     "period": "Period",
     "allTime": "All-time",
     "byYear": "By year",
@@ -150,7 +159,14 @@
     "headToHeadGames": "{count, plural, one {# game together} other {# games together}}",
     "headToHeadTies": "{count, plural, one {# tie} other {# ties}}",
     "headToHeadWins": "{count, plural, one {# win} other {# wins}}",
-    "headToHeadAverages": "Average in these games"
+    "headToHeadAverages": "Average in these games",
+    "categoryScoresTitle": "Highest, lowest and average scores",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "averageScore": "Average",
+    "category": "Category",
+    "everyone": "Everyone",
+    "times": "{count} times"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -178,5 +194,21 @@
     "description": "Download all games and keep the file somewhere safe.",
     "csv": "Download CSV (spreadsheet)",
     "json": "Download JSON (complete)"
+  },
+  "account": {
+    "title": "Account",
+    "signedInAs": "Signed in as {email}",
+    "setPassword": "Set a password",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat the password",
+    "minLength": "At least {count} characters.",
+    "save": "Save password",
+    "saving": "Saving...",
+    "saved": "Your password has been saved.",
+    "mismatch": "The two passwords differ.",
+    "weak": "Choose a stronger password.",
+    "same": "This is already your password.",
+    "reauth": "Log out, log in again and try once more.",
+    "failed": "Saving failed. Please try again."
   }
 }

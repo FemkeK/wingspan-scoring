@@ -67,6 +67,9 @@ export function NavBar() {
 
         <div className="hidden items-center gap-4 sm:flex">
           <LocaleSwitcher />
+          <Link href="/account" className="text-sm text-ink-muted hover:text-ink">
+            {t("account")}
+          </Link>
           <form action={signOut} onSubmit={forgetOfflineCopy}>
             <button type="submit" className="text-sm text-ink-muted hover:text-ink">
               {t("logout")}
@@ -105,6 +108,9 @@ export function NavBar() {
           })}
           <div className="flex items-center justify-between border-t border-wood-300 px-4 py-3">
             <LocaleSwitcher />
+            <Link href="/account" className="text-sm text-ink-muted hover:text-ink">
+              {t("account")}
+            </Link>
             <form action={signOut} onSubmit={forgetOfflineCopy}>
               <button type="submit" className="text-sm text-ink-muted hover:text-ink">
                 {t("logout")}
