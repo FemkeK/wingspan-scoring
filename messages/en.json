@@ -142,7 +142,6 @@
     "perPlayer": "Per player",
     "overall": "Overall",
     "noData": "Not enough data yet for statistics. Score a few games first.",
-    "categoryHighsTitle": "Category highs",
     "period": "Period",
     "allTime": "All-time",
     "byYear": "By year",
@@ -160,7 +159,14 @@
     "headToHeadGames": "{count, plural, one {# game together} other {# games together}}",
     "headToHeadTies": "{count, plural, one {# tie} other {# ties}}",
     "headToHeadWins": "{count, plural, one {# win} other {# wins}}",
-    "headToHeadAverages": "Average in these games"
+    "headToHeadAverages": "Average in these games",
+    "categoryScoresTitle": "Highest, lowest and average scores",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "averageScore": "Average",
+    "category": "Category",
+    "everyone": "Everyone",
+    "times": "{count} times"
   },
   "dashboard": {
     "title": "Dashboard",

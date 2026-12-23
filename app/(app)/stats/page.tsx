@@ -9,7 +9,7 @@ import {
 } from "@/lib/stats/aggregate";
 import { SCORE_CATEGORIES } from "@/lib/constants/categories";
 import { PlayerWinsByPeriod } from "@/components/stats/PlayerWinsByPeriod";
-import { CategoryHighsByPeriod } from "@/components/stats/CategoryHighsByPeriod";
+import { CategoryScoresByPeriod } from "@/components/stats/CategoryScoresByPeriod";
 import { CategoryTrendChart } from "@/components/stats/CategoryTrendChart";
 import { HeadToHead } from "@/components/stats/HeadToHead";
 import { StatCard } from "@/components/ui/StatCard";
@@ -162,10 +162,10 @@ export default async function StatsPage() {
 
       <section>
         <h2 className="text-sm font-medium uppercase tracking-wide text-ink-muted">
-          {t("categoryHighsTitle")}
+          {t("categoryScoresTitle")}
         </h2>
         <div className="mt-2">
-          <CategoryHighsByPeriod
+          <CategoryScoresByPeriod
             rows={rows}
             categories={SCORE_CATEGORIES}
             availableYears={availableYears}

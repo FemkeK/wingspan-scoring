@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeBestPeriods,
-  computeCategoryHighsForPeriod,
+  computeCategorySummaries,
   computeCategoryTrend,
   computeHeadToHead,
   computePlayerBreakdown,
@@ -61,14 +61,6 @@ describe("periods", () => {
     expect(computeCategoryTrend(rows, ["birds"], "year").map((p) => p.year)).toEqual([2025, 2026]);
   });
 
-  it("limits category highs to the chosen year", () => {
-    const [birds] = computeCategoryHighsForPeriod(rows, ["birds"], {
-      granularity: "year",
-      year: 2025,
-    });
-    expect(birds).toMatchObject({ high: 90, gameId: "g1", sampleSize: 2 });
-  });
-
   it("skips categories a player never scored", () => {
     const [total, nectar] = computePlayerBreakdown(rows, "a", ["nectar"]);
     expect(total).toMatchObject({ high: 100, low: 70, sum: 260, sampleSize: 3 });
@@ -92,6 +84,41 @@ describe("head to head", () => {
 
   it("preselects the players with the most games", () => {
     expect(listPlayersByGames(rows).map((p) => p.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("category summaries", () => {
+  it("gives highest, lowest and average, with the total first", () => {
+    const [total, birds] = computeCategorySummaries(rows, ["birds"], { granularity: "all" });
+    expect(total).toMatchObject({ key: "total", high: { value: 120 }, low: { value: 70 } });
+    expect(birds.average).toBeCloseTo(90.71, 2);
+    expect(birds.averageByPlayer.b).toBe(85);
+  });
+
+  it("limits everything to the chosen period", () => {
+    const [, birds] = computeCategorySummaries(rows, ["birds"], { granularity: "year", year: 2025 });
+    expect(birds).toMatchObject({
+      high: { value: 90, gameId: "g1", times: 1 },
+      low: { value: 80, playerName: "B" },
+      average: 85,
+    });
+    expect(computeCategorySummaries(rows, ["birds"], { granularity: "year", year: 2000 })).toEqual(
+      [],
+    );
+  });
+
+  it("reports the most recent of equal scores and how often it happened", () => {
+    const [, birds] = computeCategorySummaries(rows, ["birds"], {
+      granularity: "month",
+      year: 2026,
+      month: 1,
+    });
+    expect(birds.high.value).toBe(120);
+    const tied = [row("old", "a", 5, { playedOn: "2026-01-01" }), row("new", "b", 5)];
+    expect(computeCategorySummaries(tied, [], { granularity: "all" })[0].low).toMatchObject({
+      gameId: "new",
+      times: 2,
+    });
   });
 });
 

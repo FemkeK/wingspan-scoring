@@ -142,7 +142,6 @@
     "perPlayer": "Per speler",
     "overall": "Algemeen",
     "noData": "Nog niet genoeg data voor statistieken. Score eerst een paar potjes.",
-    "categoryHighsTitle": "Hoogste scores per onderdeel",
     "period": "Periode",
     "allTime": "Aller tijden",
     "byYear": "Per jaar",
@@ -160,7 +159,14 @@
     "headToHeadGames": "{count, plural, one {# potje samen} other {# potjes samen}}",
     "headToHeadTies": "{count, plural, one {# gelijkspel} other {# keer gelijk}}",
     "headToHeadWins": "{count, plural, one {# keer gewonnen} other {# keer gewonnen}}",
-    "headToHeadAverages": "Gemiddeld in deze potjes"
+    "headToHeadAverages": "Gemiddeld in deze potjes",
+    "categoryScoresTitle": "Hoogste, laagste en gemiddelde scores",
+    "highest": "Hoogste",
+    "lowest": "Laagste",
+    "averageScore": "Gemiddelde",
+    "category": "Onderdeel",
+    "everyone": "Iedereen",
+    "times": "{count} keer"
   },
   "dashboard": {
     "title": "Overzicht",

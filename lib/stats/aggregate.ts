@@ -181,15 +181,6 @@ export type StatsPeriod =
   | { granularity: "year"; year: number }
   | { granularity: "month"; year: number; month: number };
 
-export interface CategoryPeriodHigh {
-  key: ScoreCategoryKey;
-  high: number;
-  playerName: string | null;
-  playedOn: string | null;
-  gameId: string | null;
-  sampleSize: number;
-}
-
 export function rowsInPeriod(rows: ScoreDetailRow[], period: StatsPeriod): ScoreDetailRow[] {
   if (period.granularity === "all") return rows;
   if (period.granularity === "year") return rows.filter((r) => r.playedYear === period.year);
@@ -211,56 +202,67 @@ export function fillBlankScores(rows: ScoreDetailRow[]): ScoreDetailRow[] {
   }));
 }
 
-export function computeCategoryHighsForPeriod(
+export interface ScoreRecord {
+  value: number;
+  /** The most recent time this score was reached. */
+  playerName: string;
+  playedOn: string;
+  gameId: string;
+  /** How often this exact score was reached in the period. */
+  times: number;
+}
+
+export interface CategorySummary {
+  key: ScoreCategoryKey | "total";
+  high: ScoreRecord;
+  low: ScoreRecord;
+  average: number;
+  /** Only players with a score in this category and period. */
+  averageByPlayer: Record<string, number>;
+}
+
+/** Highest, lowest and average per category within a period, the total first.
+ * Categories nobody scored in that period are left out. */
+export function computeCategorySummaries(
   rows: ScoreDetailRow[],
   categories: ScoreCategoryKey[],
   period: StatsPeriod,
-): CategoryPeriodHigh[] {
-  const periodRows = rowsInPeriod(rows, period);
+): CategorySummary[] {
+  const newestFirst = [...rowsInPeriod(rows, period)].sort((a, b) =>
+    b.playedOn.localeCompare(a.playedOn),
+  );
+  const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
-  return categories.map((key) => {
-    const withValue = periodRows.filter((r) => r.values[key] !== undefined);
-    if (withValue.length === 0) {
-      return { key, high: 0, playerName: null, playedOn: null, gameId: null, sampleSize: 0 };
+  return (["total", ...categories] as const).flatMap((key) => {
+    const scores = newestFirst.flatMap((row) => {
+      const value = key === "total" ? row.total : row.values[key];
+      return value === undefined ? [] : [{ row, value }];
+    });
+    if (scores.length === 0) return [];
+
+    function record(value: number): ScoreRecord {
+      const matches = scores.filter((s) => s.value === value);
+      const { playerName, playedOn, gameId } = matches[0].row;
+      return { value, playerName, playedOn, gameId, times: matches.length };
     }
-    const highRow = withValue.reduce((best, r) =>
-      (r.values[key] ?? 0) > (best.values[key] ?? 0) ? r : best,
-    );
-    return {
-      key,
-      high: highRow.values[key] ?? 0,
-      playerName: highRow.playerName,
-      playedOn: highRow.playedOn,
-      gameId: highRow.gameId,
-      sampleSize: withValue.length,
-    };
+
+    const byPlayer = new Map<string, number[]>();
+    for (const { row, value } of scores) {
+      byPlayer.set(row.playerId, [...(byPlayer.get(row.playerId) ?? []), value]);
+    }
+
+    return [
+      {
+        key,
+        high: record(Math.max(...scores.map((s) => s.value))),
+        low: record(Math.min(...scores.map((s) => s.value))),
+        average: average(scores.map((s) => s.value)),
+        averageByPlayer: Object.fromEntries(
+          [...byPlayer].map(([id, values]) => [id, average(values)]),
+        ),
+      },
+    ];
   });
-}
-
-export interface TotalPeriodHigh {
-  high: number;
-  playerName: string | null;
-  playedOn: string | null;
-  gameId: string | null;
-  sampleSize: number;
-}
-
-export function computeTotalHighForPeriod(
-  rows: ScoreDetailRow[],
-  period: StatsPeriod,
-): TotalPeriodHigh {
-  const periodRows = rowsInPeriod(rows, period);
-  if (periodRows.length === 0) {
-    return { high: 0, playerName: null, playedOn: null, gameId: null, sampleSize: 0 };
-  }
-  const highRow = periodRows.reduce((best, r) => (r.total > best.total ? r : best));
-  return {
-    high: highRow.total,
-    playerName: highRow.playerName,
-    playedOn: highRow.playedOn,
-    gameId: highRow.gameId,
-    sampleSize: periodRows.length,
-  };
 }
 
 export function listAvailablePeriods(
