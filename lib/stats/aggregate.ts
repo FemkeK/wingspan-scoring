@@ -1,3 +1,4 @@
+import { visibleCategories } from "@/lib/constants/categories";
 import type { ScoreCategoryKey, ScoreDetailRow } from "@/lib/types/domain";
 
 export interface CategoryStat {
@@ -193,6 +194,21 @@ export function rowsInPeriod(rows: ScoreDetailRow[], period: StatsPeriod): Score
   if (period.granularity === "all") return rows;
   if (period.granularity === "year") return rows.filter((r) => r.playedYear === period.year);
   return rows.filter((r) => r.playedYear === period.year && r.playedMonth === period.month);
+}
+
+/** A field left blank means 0 points, like the "-" on the paper sheet. Without
+ * this, zeros would be missing from the lowest scores and the averages.
+ * Categories of an expansion that was not played stay empty. */
+export function fillBlankScores(rows: ScoreDetailRow[]): ScoreDetailRow[] {
+  return rows.map((row) => ({
+    ...row,
+    values: {
+      ...row.values,
+      ...Object.fromEntries(
+        visibleCategories(row.expansions).map((c) => [c.key, row.values[c.key] ?? 0]),
+      ),
+    },
+  }));
 }
 
 export function computeCategoryHighsForPeriod(

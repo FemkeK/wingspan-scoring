@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fillBlankScores } from "@/lib/stats/aggregate";
 import { fetchAllRows } from "@/lib/supabase/fetchAll";
 import type { Database } from "@/lib/types/database";
 import type { ScoreDetailRow } from "@/lib/types/domain";
@@ -43,5 +44,5 @@ export async function getAllScoreDetails(
     supabase.from("score_details").select("*").order("score_id").range(from, to),
   ).catch(() => []);
 
-  return rows.map(toScoreDetailRow);
+  return fillBlankScores(rows.map(toScoreDetailRow));
 }

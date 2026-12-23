@@ -8,6 +8,7 @@ import {
   computePlayerStats,
   computeStartingPlayerAdvantage,
   computeWinCounts,
+  fillBlankScores,
   listAvailablePeriods,
   listPlayersByGames,
 } from "@/lib/stats/aggregate";
@@ -91,5 +92,14 @@ describe("head to head", () => {
 
   it("preselects the players with the most games", () => {
     expect(listPlayersByGames(rows).map((p) => p.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("blank fields", () => {
+  it("counts them as 0, but only for categories that were in play", () => {
+    const [filled] = fillBlankScores([row("g", "a", 10)]);
+    expect(filled.values.eggs).toBe(0);
+    expect(filled.values.birds).toBe(10);
+    expect(filled.values.nectar).toBeUndefined();
   });
 });
