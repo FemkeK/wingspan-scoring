@@ -4,14 +4,20 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createGameRpc } from "@/lib/supabase/createGame";
-import { gameInputSchema, toCreateParams, toRpcParams, type GameInput } from "@/lib/validation/gameInput";
+import {
+  gameInputSchema,
+  newGameSchema,
+  toCreateParams,
+  toRpcParams,
+  type GameInput,
+} from "@/lib/validation/gameInput";
 
 export type { GameInput };
 
 export async function createGame(
   input: GameInput,
 ): Promise<{ error?: string }> {
-  const parsed = gameInputSchema.safeParse(input);
+  const parsed = newGameSchema.safeParse(input);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "invalid" };
   }

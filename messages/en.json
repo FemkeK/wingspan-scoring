@@ -126,7 +126,8 @@
     "filterExpansions": "With expansion",
     "filterCount": "{shown} of {total} games",
     "filterNone": "No games match this.",
-    "filterClear": "Clear filters"
+    "filterClear": "Clear filters",
+    "startingPlayerRequired": "Choose who started."
   },
   "stats": {
     "title": "Statistics",

@@ -49,6 +49,12 @@ export const gameInputSchema = z
     { message: "invalidStartingPlayer" },
   );
 
+/** New games must say who started. Editing uses the schema above, so games
+ * from before this rule can be saved without filling one in afterwards. */
+export const newGameSchema = gameInputSchema.refine((data) => data.startingPlayerId !== null, {
+  message: "startingPlayerRequired",
+});
+
 export type GameInput = z.infer<typeof gameInputSchema>;
 
 export function toRpcScores(scores: GameInput["scores"]) {

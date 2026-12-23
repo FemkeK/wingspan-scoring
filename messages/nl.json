@@ -126,7 +126,8 @@
     "filterExpansions": "Met uitbreiding",
     "filterCount": "{shown} van {total} potjes",
     "filterNone": "Geen potjes die hieraan voldoen.",
-    "filterClear": "Wis filters"
+    "filterClear": "Wis filters",
+    "startingPlayerRequired": "Kies wie er begon."
   },
   "stats": {
     "title": "Statistieken",
