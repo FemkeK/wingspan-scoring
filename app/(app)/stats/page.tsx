@@ -11,6 +11,7 @@ import { SCORE_CATEGORIES } from "@/lib/constants/categories";
 import { PlayerWinsByPeriod } from "@/components/stats/PlayerWinsByPeriod";
 import { CategoryHighsByPeriod } from "@/components/stats/CategoryHighsByPeriod";
 import { CategoryTrendChart } from "@/components/stats/CategoryTrendChart";
+import { HeadToHead } from "@/components/stats/HeadToHead";
 import { StatCard } from "@/components/ui/StatCard";
 
 function formatMonth(locale: string, year: number, month: number) {
@@ -138,6 +139,17 @@ export default async function StatsPage() {
           />
         </div>
       </section>
+
+      {new Set(rows.map((r) => r.playerId)).size >= 2 && (
+        <section>
+          <h2 className="text-sm font-medium uppercase tracking-wide text-ink-muted">
+            {t("headToHead")}
+          </h2>
+          <div className="mt-2">
+            <HeadToHead rows={rows} />
+          </div>
+        </section>
+      )}
 
       <section>
         <h2 className="text-sm font-medium uppercase tracking-wide text-ink-muted">

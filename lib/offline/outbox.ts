@@ -1,9 +1,11 @@
-import { getDb, OUTBOX_STORE } from "@/lib/offline/db";
+import { getDb, OUTBOX_STORE, type OutboxEntry } from "@/lib/offline/db";
 import { createClient } from "@/lib/supabase/client";
-import { toRpcParams, type GameInput } from "@/lib/validation/gameInput";
+import { createGameRpc } from "@/lib/supabase/createGame";
+import { newClientId } from "@/lib/utils/ids";
+import { toCreateParams, type GameInput } from "@/lib/validation/gameInput";
 
 /** Dispatched whenever the outbox contents change, so UI (OfflineSyncManager)
- * can refresh its pending count without polling. */
+ * can refresh without polling. */
 export const OUTBOX_CHANGED_EVENT = "wingspan:outbox-changed";
 
 function notifyOutboxChanged() {
@@ -17,15 +19,21 @@ function notifyOutboxChanged() {
 export async function queueGame(input: GameInput): Promise<void> {
   const db = await getDb();
   await db.add(OUTBOX_STORE, {
-    input,
+    input: { ...input, clientId: input.clientId ?? newClientId() },
     queuedAt: new Date().toISOString(),
   });
   notifyOutboxChanged();
 }
 
-export async function getPendingCount(): Promise<number> {
+export async function getPendingEntries(): Promise<OutboxEntry[]> {
   const db = await getDb();
-  return db.count(OUTBOX_STORE);
+  return db.getAll(OUTBOX_STORE);
+}
+
+export async function removeFromOutbox(id: number): Promise<void> {
+  const db = await getDb();
+  await db.delete(OUTBOX_STORE, id);
+  notifyOutboxChanged();
 }
 
 export interface FlushResult {
@@ -33,13 +41,18 @@ export interface FlushResult {
   failed: number;
 }
 
-/** Replays every queued game against Supabase directly from the browser
- * (the same create_game_with_scores RPC the online Server Action uses,
- * just invoked client-side so it can run during a reconnect event without
- * needing our own server reachable). Entries that fail for a real reason
- * (not a network error, since this only runs while online) are left in
- * the outbox with their error message rather than dropped silently. */
-export async function flushOutbox(): Promise<FlushResult> {
+let inFlight: Promise<FlushResult> | null = null;
+
+/** Sends every queued game. Several triggers can fire at once (timer, "online",
+ * tab becoming visible), so callers share the run that is already going. */
+export function flushOutbox(): Promise<FlushResult> {
+  inFlight ??= sendQueuedGames().finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+async function sendQueuedGames(): Promise<FlushResult> {
   const db = await getDb();
   const entries = await db.getAll(OUTBOX_STORE);
   if (entries.length === 0) {
@@ -51,17 +64,32 @@ export async function flushOutbox(): Promise<FlushResult> {
   let failed = 0;
 
   for (const entry of entries) {
-    const { error } = await supabase.rpc("create_game_with_scores", toRpcParams(entry.input));
+    if (entry.id === undefined) continue;
 
-    if (error) {
-      failed += 1;
-      await db.put(OUTBOX_STORE, { ...entry, lastError: error.message });
+    // Games queued by an earlier version have no id yet. Store it before
+    // sending, so a retry reuses the same one.
+    if (!entry.input.clientId) {
+      entry.input = { ...entry.input, clientId: newClientId() };
+      await db.put(OUTBOX_STORE, entry);
+    }
+
+    const { error } = await createGameRpc(supabase, toCreateParams(entry.input));
+
+    if (!error) {
+      synced += 1;
+      await db.delete(OUTBOX_STORE, entry.id);
       continue;
     }
 
-    synced += 1;
-    if (entry.id !== undefined) {
-      await db.delete(OUTBOX_STORE, entry.id);
+    failed += 1;
+    // Without a code the request never reached the database: just try later.
+    // Skip entries the user deleted while this run was going.
+    if (error.code && (await db.get(OUTBOX_STORE, entry.id))) {
+      await db.put(OUTBOX_STORE, {
+        ...entry,
+        lastError: error.message,
+        lastErrorCode: error.code,
+      });
     }
   }
 

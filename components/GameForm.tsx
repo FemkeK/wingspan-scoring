@@ -1,31 +1,20 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createGame, updateGame } from "@/lib/actions/games";
 import { queueGame } from "@/lib/offline/outbox";
 import { visibleCategories } from "@/lib/constants/categories";
 import type { ExpansionFlags, ScoreCategoryKey, ScoreValues } from "@/lib/types/domain";
+import { newClientId } from "@/lib/utils/ids";
+import { gameInputSchema } from "@/lib/validation/gameInput";
 import { ExpansionToggles } from "@/components/ExpansionToggles";
 import { PlayerMultiSelect } from "@/components/PlayerMultiSelect";
 import { StartingPlayerPicker } from "@/components/StartingPlayerPicker";
 import { ScoreTable } from "@/components/ScoreTable";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Button, LinkButton } from "@/components/ui/Button";
-
-/** Next.js Server Actions perform redirects by throwing a special tagged
- * error; a try/catch around a redirecting action must let this specific
- * error escape so Next.js can still complete the navigation, and only treat
- * anything else as a real (likely offline) failure. */
-function isRedirectSignal(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    typeof (error as { digest?: unknown }).digest === "string" &&
-    (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
-  );
-}
 
 const NO_EXPANSIONS: ExpansionFlags = {
   europe: false,
@@ -46,13 +35,19 @@ interface Props {
     values: Record<string, ScoreValues>;
     startingPlayerId: string | null;
   };
+  /** Called instead of showing the confirmation when a game is queued. */
+  onQueued?: () => void;
 }
 
+/** Today in the device's own time zone; toISOString would give yesterday
+ * shortly after midnight. */
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export function GameForm({ players, mode, gameId, initial }: Props) {
+export function GameForm({ players, mode, gameId, initial, onQueued }: Props) {
   const t = useTranslations("games");
   const [playedOn, setPlayedOn] = useState(initial?.playedOn ?? todayIso());
   const [notes, setNotes] = useState(initial?.notes ?? "");
@@ -62,6 +57,8 @@ export function GameForm({ players, mode, gameId, initial }: Props) {
   const [startingPlayerId, setStartingPlayerId] = useState<string | null>(
     initial?.startingPlayerId ?? null,
   );
+  // One id per filled-in form: sending it twice creates only one game.
+  const [clientId] = useState(newClientId);
   const [error, setError] = useState<string | null>(null);
   const [queuedOffline, setQueuedOffline] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -111,32 +108,42 @@ export function GameForm({ players, mode, gameId, initial }: Props) {
       };
 
       if (mode === "edit" && gameId) {
-        const result = await updateGame(gameId, input);
-        if (result?.error) {
-          setError(result.error);
+        try {
+          const result = await updateGame(gameId, input);
+          if (result?.error) {
+            setError(result.error);
+          }
+        } catch (err) {
+          // Lets Next.js carry out the redirect after a successful save.
+          unstable_rethrow(err);
+          setError("editOffline");
         }
         return;
       }
 
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        await queueGame(input);
-        setQueuedOffline(true);
-        return;
-      }
-
+      const newGame = { ...input, clientId };
       try {
-        const result = await createGame(input);
+        const result = await createGame(newGame);
         if (result?.error) {
           setError(result.error);
         }
       } catch (err) {
-        if (isRedirectSignal(err)) {
-          throw err;
+        unstable_rethrow(err);
+        // The request couldn't reach our server — most likely no connectivity.
+        // Check it first, since the server never got to do that.
+        const parsed = gameInputSchema.safeParse(newGame);
+        if (!parsed.success) {
+          setError(parsed.error.issues[0]?.message ?? "invalid");
+          return;
         }
-        // The Server Action's request couldn't reach our server at all —
-        // most likely no connectivity. Queue it locally instead of losing it.
-        await queueGame(input);
-        setQueuedOffline(true);
+        try {
+          await queueGame(parsed.data);
+        } catch {
+          setError("saveFailed");
+          return;
+        }
+        if (onQueued) onQueued();
+        else setQueuedOffline(true);
       }
     });
   }

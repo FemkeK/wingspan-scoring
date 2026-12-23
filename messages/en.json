@@ -19,8 +19,18 @@
     "logout": "Log out"
   },
   "offline": {
-    "youAreOffline": "You're offline",
-    "pending": "{count, plural, one {# game waiting to sync} other {# games waiting to sync}}"
+    "pending": "{count, plural, one {# game waiting to sync} other {# games waiting to sync}}",
+    "hasErrors": "Some games could not be sent",
+    "showDetails": "Details",
+    "hideDetails": "Hide",
+    "queuedGame": "Game of {date}, {count} players",
+    "waiting": "Waiting for a connection",
+    "retry": "Retry",
+    "delete": "Delete",
+    "confirmDelete": "This game is not saved in the database yet. Are you sure you want to discard it?",
+    "errorAuth": "Not sent: please log in again.",
+    "errorPlayer": "Not sent: one of the players no longer exists.",
+    "errorOther": "Not sent: {message}"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -64,7 +74,11 @@
     "average": "Average",
     "sum": "Total",
     "noGamesYet": "No games played yet.",
-    "distributionTitle": "Distribution per category"
+    "distributionTitle": "Distribution per category",
+    "rename": "Rename",
+    "saveName": "Save",
+    "cancel": "Cancel",
+    "saveFailed": "Saving failed. Please try again."
   },
   "games": {
     "title": "Games",
@@ -95,7 +109,14 @@
     "backToList": "Back to games",
     "playedOn": "Played on {date}",
     "queuedOffline": "Saved — this game will be sent automatically once you're back online.",
-    "backToDashboard": "Back to dashboard"
+    "backToDashboard": "Back to dashboard",
+    "editOffline": "Editing needs a connection.",
+    "filterPlayer": "Player",
+    "filterAllPlayers": "All players",
+    "filterExpansions": "With expansion",
+    "filterCount": "{shown} of {total} games",
+    "filterNone": "No games match this.",
+    "filterClear": "Clear filters"
   },
   "stats": {
     "title": "Statistics",
@@ -121,7 +142,15 @@
     "noDataForPeriod": "No games in this period.",
     "startingPlayerAdvantage": "Starting player wins",
     "startingPlayerHint": "{wins} of {total} games",
-    "notEnoughTrendData": "Not enough games spread across multiple periods yet to show a trend. Score games in different months/years to see the line grow."
+    "notEnoughTrendData": "Not enough games spread across multiple periods yet to show a trend. Score games in different months/years to see the line grow.",
+    "headToHead": "Head to head",
+    "headToHeadPlayerA": "Player 1",
+    "headToHeadPlayerB": "Player 2",
+    "headToHeadNone": "These players have not played together yet.",
+    "headToHeadGames": "{count, plural, one {# game together} other {# games together}}",
+    "headToHeadTies": "{count, plural, one {# tie} other {# ties}}",
+    "headToHeadWins": "{count, plural, one {# win} other {# wins}}",
+    "headToHeadAverages": "Average in these games"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -131,5 +160,23 @@
     "totalPlayers": "Number of players",
     "viewAllGames": "View all games",
     "viewStats": "View stats"
+  },
+  "offlineApp": {
+    "title": "Offline",
+    "openApp": "Open the app",
+    "games": "Games",
+    "newGame": "New game",
+    "players": "Players",
+    "lastSynced": "Updated {date}. The last {limit} games are available offline.",
+    "noCopy": "There is no copy on this device yet. Open the app once while connected and logged in.",
+    "noPlayers": "No players are stored on this device.",
+    "queued": "Saved on this device. The game will be sent once there is a connection.",
+    "another": "Add another game"
+  },
+  "backup": {
+    "title": "Backup",
+    "description": "Download all games and keep the file somewhere safe.",
+    "csv": "Download CSV (spreadsheet)",
+    "json": "Download JSON (complete)"
   }
 }

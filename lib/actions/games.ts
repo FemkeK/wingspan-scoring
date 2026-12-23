@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { gameInputSchema, toRpcParams, type GameInput } from "@/lib/validation/gameInput";
+import { createGameRpc } from "@/lib/supabase/createGame";
+import { gameInputSchema, toCreateParams, toRpcParams, type GameInput } from "@/lib/validation/gameInput";
 
 export type { GameInput };
 
@@ -16,10 +17,7 @@ export async function createGame(
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc(
-    "create_game_with_scores",
-    toRpcParams(parsed.data),
-  );
+  const { data, error } = await createGameRpc(supabase, toCreateParams(parsed.data));
 
   if (error) {
     console.error("createGame failed:", error);

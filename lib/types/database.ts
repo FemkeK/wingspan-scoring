@@ -36,6 +36,7 @@ export type Database = {
           uses_americas: boolean;
           notes: string | null;
           starting_player_id: string | null;
+          client_id: string | null;
           created_by: string | null;
           created_at: string;
           updated_at: string;
@@ -161,6 +162,7 @@ export type Database = {
           p_notes: string | null;
           p_starting_player_id: string | null;
           p_scores: unknown;
+          p_client_id?: string;
         };
         Returns: string;
       };

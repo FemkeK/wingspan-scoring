@@ -26,6 +26,7 @@ export interface GameSummary {
   playedOn: string;
   expansions: ExpansionFlags;
   playerCount: number;
+  players: { id: string; name: string }[];
   topTotal: number;
 }
 

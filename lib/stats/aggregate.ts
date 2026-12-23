@@ -345,3 +345,71 @@ export function computeCategoryTrend(
   points.sort((a, b) => (a.year !== b.year ? a.year - b.year : (a.month ?? 0) - (b.month ?? 0)));
   return points;
 }
+
+/** Everyone who played, most games first. */
+export function listPlayersByGames(
+  rows: ScoreDetailRow[],
+): { id: string; name: string; games: number }[] {
+  const players = new Map<string, { id: string; name: string; games: number }>();
+  for (const row of rows) {
+    const player = players.get(row.playerId) ?? { id: row.playerId, name: row.playerName, games: 0 };
+    player.games += 1;
+    players.set(row.playerId, player);
+  }
+  return [...players.values()].sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
+}
+
+export interface HeadToHeadStats {
+  games: number;
+  ties: number;
+  a: { wins: number; averageTotal: number };
+  b: { wins: number; averageTotal: number };
+  categories: { key: ScoreCategoryKey; averageA: number; averageB: number }[];
+}
+
+/** Compares two players over the games both took part in. A win means scoring
+ * more than the other one, whatever any third player did. */
+export function computeHeadToHead(
+  rows: ScoreDetailRow[],
+  playerA: string,
+  playerB: string,
+  categories: ScoreCategoryKey[],
+): HeadToHeadStats {
+  const rowsOfB = new Map(rows.filter((r) => r.playerId === playerB).map((r) => [r.gameId, r]));
+  const pairs = rows
+    .filter((r) => r.playerId === playerA)
+    .flatMap((a) => {
+      const b = rowsOfB.get(a.gameId);
+      return b ? [{ a, b }] : [];
+    });
+
+  const average = (values: number[]) =>
+    values.length === 0 ? 0 : values.reduce((sum, v) => sum + v, 0) / values.length;
+
+  return {
+    games: pairs.length,
+    ties: pairs.filter(({ a, b }) => a.total === b.total).length,
+    a: {
+      wins: pairs.filter(({ a, b }) => a.total > b.total).length,
+      averageTotal: average(pairs.map(({ a }) => a.total)),
+    },
+    b: {
+      wins: pairs.filter(({ a, b }) => b.total > a.total).length,
+      averageTotal: average(pairs.map(({ b }) => b.total)),
+    },
+    // Only categories either of them scored in these games.
+    categories: categories.flatMap((key) => {
+      const scored = pairs.filter(
+        ({ a, b }) => a.values[key] !== undefined || b.values[key] !== undefined,
+      );
+      if (scored.length === 0) return [];
+      return [
+        {
+          key,
+          averageA: average(scored.map(({ a }) => a.values[key] ?? 0)),
+          averageB: average(scored.map(({ b }) => b.values[key] ?? 0)),
+        },
+      ];
+    }),
+  };
+}

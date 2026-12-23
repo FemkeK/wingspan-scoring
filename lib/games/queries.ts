@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fetchAllRows } from "@/lib/supabase/fetchAll";
 import type { Database } from "@/lib/types/database";
 import type { ExpansionFlags, GameDetail, GameSummary, PlayerScore } from "@/lib/types/domain";
 
@@ -21,12 +22,14 @@ function toExpansionFlags(row: {
 export async function getGameSummaries(
   supabase: SupabaseClient<Database>,
 ): Promise<GameSummary[]> {
-  const { data } = await supabase
-    .from("score_details")
-    .select("*")
-    .order("played_on", { ascending: false });
-
-  const rows = (data ?? []) as ScoreDetailRow[];
+  const rows: ScoreDetailRow[] = await fetchAllRows((from, to) =>
+    supabase
+      .from("score_details")
+      .select("*")
+      .order("played_on", { ascending: false })
+      .order("score_id")
+      .range(from, to),
+  ).catch(() => []);
   const byGame = new Map<string, ScoreDetailRow[]>();
   for (const row of rows) {
     const list = byGame.get(row.game_id) ?? [];
@@ -42,6 +45,7 @@ export async function getGameSummaries(
         playedOn: first.played_on,
         expansions: toExpansionFlags(first),
         playerCount: gameRows.length,
+        players: gameRows.map((r) => ({ id: r.player_id, name: r.player_name })),
         topTotal: Math.max(...gameRows.map((r) => r.total)),
       };
     })

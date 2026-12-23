@@ -19,8 +19,18 @@
     "logout": "Uitloggen"
   },
   "offline": {
-    "youAreOffline": "Je bent offline",
-    "pending": "{count, plural, one {# potje wacht op synchronisatie} other {# potjes wachten op synchronisatie}}"
+    "pending": "{count, plural, one {# potje wacht op synchronisatie} other {# potjes wachten op synchronisatie}}",
+    "hasErrors": "Niet alles kon worden verstuurd",
+    "showDetails": "Details",
+    "hideDetails": "Verberg",
+    "queuedGame": "Potje van {date}, {count} spelers",
+    "waiting": "Wacht op verbinding",
+    "retry": "Opnieuw",
+    "delete": "Verwijderen",
+    "confirmDelete": "Dit potje is nog niet opgeslagen in de database. Weet je zeker dat je het wilt weggooien?",
+    "errorAuth": "Niet verstuurd: log opnieuw in.",
+    "errorPlayer": "Niet verstuurd: een van de spelers bestaat niet meer.",
+    "errorOther": "Niet verstuurd: {message}"
   },
   "auth": {
     "loginTitle": "Inloggen",
@@ -64,7 +74,11 @@
     "average": "Gemiddelde",
     "sum": "Totaal",
     "noGamesYet": "Nog geen potjes gespeeld.",
-    "distributionTitle": "Verdeling per scoreonderdeel"
+    "distributionTitle": "Verdeling per scoreonderdeel",
+    "rename": "Naam wijzigen",
+    "saveName": "Opslaan",
+    "cancel": "Annuleren",
+    "saveFailed": "Opslaan is niet gelukt. Probeer het opnieuw."
   },
   "games": {
     "title": "Potjes",
@@ -95,7 +109,14 @@
     "backToList": "Terug naar potjes",
     "playedOn": "Gespeeld op {date}",
     "queuedOffline": "Opgeslagen — dit potje wordt automatisch verstuurd zodra je weer online bent.",
-    "backToDashboard": "Terug naar overzicht"
+    "backToDashboard": "Terug naar overzicht",
+    "editOffline": "Bewerken kan alleen met verbinding.",
+    "filterPlayer": "Speler",
+    "filterAllPlayers": "Alle spelers",
+    "filterExpansions": "Met uitbreiding",
+    "filterCount": "{shown} van {total} potjes",
+    "filterNone": "Geen potjes die hieraan voldoen.",
+    "filterClear": "Wis filters"
   },
   "stats": {
     "title": "Statistieken",
@@ -121,7 +142,15 @@
     "noDataForPeriod": "Geen potjes in deze periode.",
     "startingPlayerAdvantage": "Beginnende speler wint",
     "startingPlayerHint": "{wins} van {total} potjes",
-    "notEnoughTrendData": "Nog niet genoeg potjes verspreid over meerdere periodes om een trend te tonen. Score potjes in verschillende maanden/jaren om de lijn te zien groeien."
+    "notEnoughTrendData": "Nog niet genoeg potjes verspreid over meerdere periodes om een trend te tonen. Score potjes in verschillende maanden/jaren om de lijn te zien groeien.",
+    "headToHead": "Onderling",
+    "headToHeadPlayerA": "Speler 1",
+    "headToHeadPlayerB": "Speler 2",
+    "headToHeadNone": "Deze spelers hebben nog niet samen gespeeld.",
+    "headToHeadGames": "{count, plural, one {# potje samen} other {# potjes samen}}",
+    "headToHeadTies": "{count, plural, one {# gelijkspel} other {# keer gelijk}}",
+    "headToHeadWins": "{count, plural, one {# keer gewonnen} other {# keer gewonnen}}",
+    "headToHeadAverages": "Gemiddeld in deze potjes"
   },
   "dashboard": {
     "title": "Overzicht",
@@ -131,5 +160,23 @@
     "totalPlayers": "Aantal spelers",
     "viewAllGames": "Bekijk alle potjes",
     "viewStats": "Bekijk statistieken"
+  },
+  "offlineApp": {
+    "title": "Offline",
+    "openApp": "Naar de app",
+    "games": "Potjes",
+    "newGame": "Nieuw potje",
+    "players": "Spelers",
+    "lastSynced": "Bijgewerkt op {date}. Offline zijn de laatste {limit} potjes beschikbaar.",
+    "noCopy": "Er staat nog geen kopie op dit apparaat. Open de app een keer terwijl je verbinding hebt en bent ingelogd.",
+    "noPlayers": "Er zijn geen spelers opgeslagen op dit apparaat.",
+    "queued": "Bewaard op dit apparaat. Het potje wordt verstuurd zodra er verbinding is.",
+    "another": "Nog een potje"
+  },
+  "backup": {
+    "title": "Back-up",
+    "description": "Download alle potjes en bewaar het bestand ergens veilig.",
+    "csv": "Download CSV (spreadsheet)",
+    "json": "Download JSON (volledig)"
   }
 }
