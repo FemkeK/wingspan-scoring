@@ -16,7 +16,8 @@
     "players": "Spelers",
     "games": "Potjes",
     "stats": "Statistieken",
-    "logout": "Uitloggen"
+    "logout": "Uitloggen",
+    "account": "Account"
   },
   "offline": {
     "pending": "{count, plural, one {# potje wacht op synchronisatie} other {# potjes wachten op synchronisatie}}",
@@ -34,12 +35,21 @@
   },
   "auth": {
     "loginTitle": "Inloggen",
-    "loginSubtitle": "Vul je e-mailadres in om een inloglink te ontvangen.",
+    "loginSubtitle": "Log in met je e-mailadres en wachtwoord.",
     "emailLabel": "E-mailadres",
     "sendLink": "Stuur inloglink",
     "sending": "Versturen...",
     "linkSent": "Check je inbox! We hebben een inloglink gestuurd naar {email}.",
-    "error": "Er ging iets mis bij het inloggen. Vraag een nieuwe link aan."
+    "error": "Er ging iets mis bij het inloggen. Vraag een nieuwe link aan.",
+    "linkSubtitle": "Vul je e-mailadres in om een inloglink te ontvangen.",
+    "passwordLabel": "Wachtwoord",
+    "logIn": "Inloggen",
+    "loggingIn": "Bezig...",
+    "useLink": "Stuur mij liever een inloglink",
+    "usePassword": "Inloggen met wachtwoord",
+    "wrongPassword": "E-mailadres of wachtwoord klopt niet.",
+    "loginFailed": "Inloggen is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+    "mailNotAllowed": "Naar dit adres kan geen mail worden verstuurd. Log in met je wachtwoord."
   },
   "categories": {
     "birds": "Vogels",
@@ -178,5 +188,21 @@
     "description": "Download alle potjes en bewaar het bestand ergens veilig.",
     "csv": "Download CSV (spreadsheet)",
     "json": "Download JSON (volledig)"
+  },
+  "account": {
+    "title": "Account",
+    "signedInAs": "Ingelogd als {email}",
+    "setPassword": "Wachtwoord instellen",
+    "newPassword": "Nieuw wachtwoord",
+    "repeatPassword": "Herhaal het wachtwoord",
+    "minLength": "Minimaal {count} tekens.",
+    "save": "Wachtwoord opslaan",
+    "saving": "Opslaan...",
+    "saved": "Je wachtwoord is opgeslagen.",
+    "mismatch": "De twee wachtwoorden zijn niet gelijk.",
+    "weak": "Kies een sterker wachtwoord.",
+    "same": "Dit is al je wachtwoord.",
+    "reauth": "Log uit, log opnieuw in en probeer het nog een keer.",
+    "failed": "Opslaan is niet gelukt. Probeer het opnieuw."
   }
 }
